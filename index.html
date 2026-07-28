@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 영재교육원 발표자 랜덤 뽑기</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Chalkboard & Modern Vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 🎨 [학생 실습 포인트] 배경 색상 변경하기 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            /* 기본 바탕색을 깊은 딥 네이비/다크 테크 톤으로 변경했습니다. */
+            background-color: #fff44f; 
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.18) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .font-jua { font-family: 'Jua', sans-serif; }
+        .font-chalk { font-family: 'Nanum Pen Script', cursive; }
+
+        /* Classroom Blackboard Frame */
+        .chalkboard {
+            background: linear-gradient(135deg, #123524 0%, #0d281a 100%);
+            border: 14px solid #5c3a21;
+            box-shadow: 
+                inset 0 0 40px rgba(0, 0, 0, 0.8),
+                0 20px 30px rgba(0, 0, 0, 0.5),
+                0 0 0 3px #3d2413;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        /* Chalk Dust Texture Effect */
+        .chalkboard::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        /* Glowing Tech Neon Borders for AI Vibe */
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+        }
+
+        /* Glowing Button Effect */
+        .pick-btn {
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+            transition: all 0.2s ease;
+        }
+        .pick-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+        }
+        .pick-btn:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* Student Desk Card Animations */
+        .student-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .student-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Spinning Text Animation */
+        .roulette-active {
+            animation: textPulse 0.1s infinite alternate;
+        }
+        @keyframes textPulse {
+            0% { transform: scale(0.98); opacity: 0.9; }
+            100% { transform: scale(1.02); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-slate-100 flex flex-col min-h-screen p-3 md:p-6">
+
+    <!-- Top Classroom Banner -->
+    <header class="max-w-6xl mx-auto w-full mb-6 text-center">
+        <div class="inline-flex items-center gap-3 bg-slate-800/80 border border-emerald-500/30 px-5 py-2 rounded-full shadow-lg backdrop-blur-md mb-2">
+            <span class="flex h-3 w-3 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            </span>
+            <i class="fa-solid fa-robot text-emerald-400 text-lg"></i>
+            <span class="text-xs md:text-sm font-semibold tracking-wider text-emerald-300 uppercase">AI Smart Classroom Interactive Tool</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-extrabold font-jua tracking-wide text-white drop-shadow-md flex items-center justify-center gap-3">
+            <span>🏫</span> AI 영재교육원 발표자 뽑기
+        </h1>
+    </header>
+
+    <!-- Main Interactive Grid -->
+    <main class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
+        
+        <!-- Left Side: Digital Classroom Blackboard & Winner Display (7 Cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+            <!-- Smart Blackboard Box -->
+            <div class="chalkboard p-6 md:p-8 flex flex-col items-center justify-between min-h-[380px] md:min-h-[440px]">
+                
+                <!-- Board Top Bar -->
+                <div class="w-full flex justify-between items-center text-emerald-200/70 border-b border-emerald-800/40 pb-3 text-sm font-chalk">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span class="text-lg md:text-xl">오늘의 발표 탐구원</span>
+                    </div>
+                    <div id="remaining-count-badge" class="bg-emerald-900/60 border border-emerald-500/40 px-3 py-1 rounded-md text-emerald-300 text-xs font-sans">
+                        남은 대상: <span id="remaining-num" class="font-bold text-white">17</span>명
+                    </div>
+                </div>
+
+                <!-- Center Display Name Area -->
+                <div class="my-auto py-8 text-center flex flex-col items-center justify-center w-full">
+                    <div id="sub-prompt" class="text-slate-400 text-base md:text-lg mb-2 font-chalk tracking-widest min-h-[28px]">
+                        버튼을 누르면 AI가 발표자를 선정합니다
+                    </div>
+                    
+                    <!-- Picked Name Holder -->
+                    <div id="display-card" class="relative group my-2 px-8 py-4 rounded-2xl bg-black/30 border border-emerald-500/20 backdrop-blur-sm transition-all duration-300 min-w-[260px] md:min-w-[340px] flex items-center justify-center">
+                        <span id="presenter-name" class="text-5xl md:text-7xl font-extrabold font-jua text-emerald-300 tracking-wider text-center drop-shadow-[0_4px_12px_rgba(16,185,129,0.5)]">
+                            준비 완료!
+                        </span>
+                    </div>
+
+                    <!-- Winner Tag Badge -->
+                    <div id="winner-tag" class="opacity-0 transition-opacity duration-300 mt-3 inline-flex items-center gap-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 px-4 py-1.5 rounded-full text-sm font-semibold">
+                        <i class="fa-solid fa-crown text-amber-400"></i>
+                        <span id="winner-tag-text">축하합니다! 발표 준비를 해주세요 🎉</span>
+                    </div>
+                </div>
+
+                <!-- Board Bottom Tools -->
+                <div class="w-full pt-3 border-t border-emerald-800/40 flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm text-slate-300">
+                    <!-- Audio Toggle -->
+                    <button id="sound-btn" onclick="toggleSound()" class="flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/50 px-3 py-1.5 rounded-lg transition">
+                        <i id="sound-icon" class="fa-solid fa-volume-high text-emerald-400"></i>
+                        <span id="sound-text">효과음 켜짐</span>
+                    </button>
+
+                    <!-- Duplicate Prevention Toggle -->
+                    <label class="flex items-center gap-2 cursor-pointer bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/50 px-3 py-1.5 rounded-lg transition">
+                        <input type="checkbox" id="no-repeat-toggle" checked onchange="handleModeChange()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 bg-slate-900 border-slate-700">
+                        <span class="text-xs md:text-sm font-medium">중복 뽑기 방지 (제외 모드)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Big Pick Trigger Button & Reset Button -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="pick-btn" onclick="startRandomPick()" class="pick-btn flex-1 py-4 md:py-5 rounded-2xl text-2xl md:text-3xl font-extrabold font-jua text-white tracking-wider flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-dice text-yellow-300 text-3xl"></i>
+                    <span>랜덤 뽑기!</span>
+                </button>
+                <button onclick="resetSelectionState()" title="발표자 뽑기 현황 초기화" class="bg-rose-950/70 hover:bg-rose-900/90 border border-rose-700/60 px-6 py-4 rounded-2xl text-rose-200 transition flex items-center justify-center gap-2 font-semibold hover:border-rose-400 active:scale-95 shadow-lg">
+                    <i class="fa-solid fa-rotate-right text-xl text-rose-400"></i>
+                    <span class="font-jua text-xl whitespace-nowrap">발표자 초기화</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Right Side: Class Student List & History (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- Student Roster Box -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl backdrop-blur-md">
+                <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+                    <h2 class="text-lg font-bold font-jua text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-emerald-400"></i>
+                        <span>AI 영재반 명단</span>
+                        <span id="total-count-badge" class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">17명</span>
+                    </h2>
+                    <button onclick="toggleAddModal()" class="text-xs bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                        <i class="fa-solid fa-user-plus"></i> 학생 추가
+                    </button>
+                </div>
+
+                <!-- Student List Grid -->
+                <div id="student-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[260px] overflow-y-auto pr-1">
+                    <!-- Student items injected via JS -->
+                </div>
+            </div>
+
+            <!-- History Log Box -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl backdrop-blur-md flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+                    <h2 class="text-md font-bold font-jua text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-blue-400"></i>
+                        <span>발표 순서 기록</span>
+                    </h2>
+                    <div class="flex gap-2">
+                        <button onclick="copyHistory()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded transition" title="복사하기">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <button onclick="clearHistory()" class="text-xs bg-slate-800 hover:bg-rose-900/50 text-slate-300 hover:text-rose-300 px-2 py-1 rounded transition" title="기록 삭제">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- History List Items -->
+                <div id="history-list" class="flex-1 overflow-y-auto max-h-[160px] space-y-1.5 pr-1 text-sm">
+                    <div id="empty-history" class="text-center py-6 text-slate-500 text-xs font-light">
+                        아직 뽑힌 발표자가 없습니다.
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Add Student Modal -->
+    <div id="add-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-xl font-bold font-jua text-emerald-400 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> 학생 추가하기
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">새로운 학생 이름을 입력하세요. (쉼표로 구분하여 여러 명 입력 가능)</p>
+            
+            <input type="text" id="new-student-input" placeholder="예: 홍길동, 이순신" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-emerald-500 mb-5">
+            
+            <div class="flex justify-end gap-2">
+                <button onclick="toggleAddModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-sm transition">취소</button>
+                <button onclick="addStudents()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold transition">추가</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-msg" class="text-sm font-medium">메시지</span>
+    </div>
+
+    <!-- Footer Information -->
+    <footer class="mt-8 text-center text-xs text-slate-500 py-3">
+        AI 영재교육원 수업용 발표자 뽑기 도구 • Designed for Interactive Classroom
+    </footer>
+
+    <script>
+        // Default Student Roster provided by Teacher
+        const initialList = [
+            "권수아", "권준형", "김민준", "김예령", "노아린", 
+            "박성현", "송현우", "윤하람", "이민재", "이윤", 
+            "이진우", "임주혁", "정이든", "지예령", "차유민", 
+            "최지민", "최예성"
+        ];
+
+        // State Management
+        let students = [...initialList];
+        let pickedStudents = new Set();
+        let historyLog = [];
+        let isPicking = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // Initialize Web Audio API
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+        }
+
+        // Play Synthetic Sound Effects (Web Audio API)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                if (type === 'tick') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300 + Math.random() * 200, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                } else if (type === 'win') {
+                    // Fanfare synth notes
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.1);
+                        gain.gain.setValueAtTime(0, audioCtx.currentTime + idx * 0.1);
+                        gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + idx * 0.1 + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.1 + 0.4);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(audioCtx.currentTime + idx * 0.1);
+                        osc.stop(audioCtx.currentTime + idx * 0.1 + 0.4);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio playback error:", e);
+            }
+        }
+
+        // Toggle Sound ON/OFF
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-emerald-400';
+                text.innerText = '효과음 켜짐';
+                showToast('효과음이 켜졌습니다.');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                text.innerText = '효과음 끔';
+                showToast('효과음이 꺼졌습니다.');
+            }
+        }
+
+        // Render Student Roster Grid
+        function renderStudents() {
+            const grid = document.getElementById('student-grid');
+            grid.innerHTML = '';
+
+            const noRepeat = document.getElementById('no-repeat-toggle').checked;
+
+            students.forEach((name, index) => {
+                const isPicked = pickedStudents.has(name);
+                const card = document.createElement('div');
+                card.className = `student-card p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-1 select-none ${
+                    isPicked && noRepeat 
+                    ? 'bg-slate-800/40 border-slate-800 text-slate-500 line-through' 
+                    : 'bg-slate-800/90 border-slate-700/80 text-slate-200 hover:border-emerald-500/50'
+                }`;
+
+                card.innerHTML = `
+                    <span class="flex items-center gap-1.5 truncate">
+                        <i class="fa-solid fa-user-astronaut text-[10px] ${isPicked && noRepeat ? 'text-slate-600' : 'text-emerald-400'}"></i>
+                        ${name}
+                    </span>
+                    <button onclick="removeStudent('${name}')" class="opacity-0 hover:opacity-100 text-slate-500 hover:text-rose-400 transition px-1" title="삭제">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Update Count Badges
+            document.getElementById('total-count-badge').innerText = `${students.length}명`;
+            const remaining = noRepeat ? (students.length - pickedStudents.size) : students.length;
+            document.getElementById('remaining-num').innerText = Math.max(0, remaining);
+        }
+
+        // Start Random Selection Animation
+        function startRandomPick() {
+            if (isPicking) return;
+
+            const noRepeat = document.getElementById('no-repeat-toggle').checked;
+            
+            // Available candidates pool
+            let pool = noRepeat 
+                ? students.filter(s => !pickedStudents.has(s))
+                : [...students];
+
+            if (pool.length === 0) {
+                showToast('모든 학생이 이미 발표했습니다! 리셋 후 다시 시도하세요.', 'warning');
+                return;
+            }
+
+            isPicking = true;
+            const pickBtn = document.getElementById('pick-btn');
+            const nameDisplay = document.getElementById('presenter-name');
+            const subPrompt = document.getElementById('sub-prompt');
+            const winnerTag = document.getElementById('winner-tag');
+            const displayCard = document.getElementById('display-card');
+
+            // UI Feedback during pick
+            pickBtn.disabled = true;
+            pickBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            winnerTag.classList.add('opacity-0');
+            subPrompt.innerText = "AI가 발표자를 무작위 추첨 중입니다...";
+            displayCard.classList.add('roulette-active', 'border-emerald-400');
+
+            let counter = 0;
+            const totalTicks = 35; // Number of shuffling ticks
+            let speed = 40; // Initial shuffle speed (ms)
+
+            function shuffleStep() {
+                const randomTempIndex = Math.floor(Math.random() * pool.length);
+                nameDisplay.innerText = pool[randomTempIndex];
+                playSound('tick');
+
+                counter++;
+                if (counter < totalTicks) {
+                    // Gradually slow down shuffle rate
+                    speed += Math.floor(counter / 4);
+                    setTimeout(shuffleStep, speed);
+                } else {
+                    // Final Selection Winner
+                    const winner = pool[Math.floor(Math.random() * pool.length)];
+                    finalizePick(winner);
+                }
+            }
+
+            shuffleStep();
+        }
+
+        // Finalize Pick & Display Winner
+        function finalizePick(winner) {
+            const nameDisplay = document.getElementById('presenter-name');
+            const subPrompt = document.getElementById('sub-prompt');
+            const winnerTag = document.getElementById('winner-tag');
+            const pickBtn = document.getElementById('pick-btn');
+            const displayCard = document.getElementById('display-card');
+
+            nameDisplay.innerText = winner;
+            subPrompt.innerText = "✨ 축하합니다! 오늘의 발표자입니다 ✨";
+            winnerTag.classList.remove('opacity-0');
+            displayCard.classList.remove('roulette-active');
+
+            // Record winner state
+            pickedStudents.add(winner);
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            historyLog.unshift({ name: winner, time: timeStr });
+
+            // Sound & Confetti Effect
+            playSound('win');
+            triggerConfetti();
+
+            // Refresh UI Components
+            renderStudents();
+            renderHistory();
+
+            // Reset Button State
+            pickBtn.disabled = false;
+            pickBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            isPicking = false;
+        }
+
+        // Trigger Celebration Confetti
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#10b981', '#34d399', '#f59e0b', '#3b82f6', '#ec4899']
+                });
+            }
+        }
+
+        // Render History List
+        function renderHistory() {
+            const listContainer = document.getElementById('history-list');
+            
+            if (historyLog.length === 0) {
+                listContainer.innerHTML = `
+                    <div id="empty-history" class="text-center py-6 text-slate-500 text-xs font-light">
+                        아직 뽑힌 발표자가 없습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            historyLog.forEach((item, index) => {
+                const logItem = document.createElement('div');
+                logItem.className = 'flex items-center justify-between bg-slate-800/60 border border-slate-700/50 px-3 py-1.5 rounded-lg text-xs';
+                logItem.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-900/80 text-emerald-300 flex items-center justify-center font-bold text-[10px]">
+                            ${historyLog.length - index}
+                        </span>
+                        <span class="font-bold text-slate-200">${item.name}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-mono">${item.time}</span>
+                `;
+                listContainer.appendChild(logItem);
+            });
+        }
+
+        // Reset All State
+        function resetSelectionState() {
+            pickedStudents.clear();
+            renderStudents();
+            document.getElementById('presenter-name').innerText = "준비 완료!";
+            document.getElementById('sub-prompt').innerText = "버튼을 누르면 AI가 발표자를 선정합니다";
+            document.getElementById('winner-tag').classList.add('opacity-0');
+            showToast('발표자 뽑기 현황이 성공적으로 초기화되었습니다.');
+        }
+
+        // Handle Toggle Mode Switch
+        function handleModeChange() {
+            renderStudents();
+        }
+
+        // Add New Students Modal
+        function toggleAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                document.getElementById('new-student-input').focus();
+            }
+        }
+
+        // Add Students Logic
+        function addStudents() {
+            const input = document.getElementById('new-student-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const names = val.split(',').map(n => n.trim()).filter(n => n.length > 0);
+            let addedCount = 0;
+
+            names.forEach(name => {
+                if (!students.includes(name)) {
+                    students.push(name);
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                renderStudents();
+                showToast(`${addedCount}명의 학생이 추가되었습니다.`);
+                input.value = '';
+                toggleAddModal();
+            } else {
+                showToast('이미 명단에 존재하는 학생입니다.', 'warning');
+            }
+        }
+
+        // Remove Single Student
+        function removeStudent(name) {
+            students = students.filter(s => s !== name);
+            pickedStudents.delete(name);
+            renderStudents();
+            showToast(`${name} 학생을 명단에서 제외했습니다.`);
+        }
+
+        // Clear History
+        function clearHistory() {
+            historyLog = [];
+            renderHistory();
+            showToast('발표 기록이 삭제되었습니다.');
+        }
+
+        // Copy History to Clipboard
+        function copyHistory() {
+            if (historyLog.length === 0) {
+                showToast('복사할 발표 기록이 없습니다.', 'warning');
+                return;
+            }
+
+            const textToCopy = historyLog
+                .map((item, idx) => `${historyLog.length - idx}번: ${item.name} (${item.time})`)
+                .reverse()
+                .join('\n');
+
+            const fullText = `[AI 영재교육원 발표자 기록]\n` + textToCopy;
+
+            // Use Fallback ExecCommand for compatibility
+            const textarea = document.createElement('textarea');
+            textarea.value = fullText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('발표자 목록이 클립보드에 복사되었습니다!');
+            } catch (err) {
+                showToast('복사 실패', 'warning');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+            if (type === 'warning') {
+                toast.className = 'fixed bottom-6 right-6 bg-amber-600 text-white px-5 py-3 rounded-xl shadow-2xl transform opacity-100 translate-y-0 transition-all duration-300 z-50 flex items-center gap-3';
+                toastIcon.className = 'fa-solid fa-triangle-exclamation';
+            } else {
+                toast.className = 'fixed bottom-6 right-6 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl transform opacity-100 translate-y-0 transition-all duration-300 z-50 flex items-center gap-3';
+                toastIcon.className = 'fa-solid fa-circle-check';
+            }
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Keyboard Shortcuts (Space key to Pick)
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                startRandomPick();
+            }
+        });
+
+        // Initialize on load
+        window.onload = function() {
+            renderStudents();
+            renderHistory();
+        };
+    </script>
+</body>
+</html>
